@@ -680,6 +680,16 @@ impl Loader<'_> {
                 }
             }
         }
+        // So do Slice Studio's slices: one whose layer is gone keeps its bounds, fixed.
+        for sl in &mut slices.studio.list {
+            if let Some(l) = sl.layer {
+                sl.layer = self.id_map.get(&l.0).copied();
+                if sl.layer.is_none() {
+                    sl.source = photocraft_doc::StudioSource::Manual;
+                    sl.isolate = false;
+                }
+            }
+        }
         // Variable targets follow their layers through id remapping; a dangling one keeps a
         // non-colliding placeholder so it stays a missing-layer skip rather than driving an
         // unrelated layer (#4969). With preserved ids the map is the identity and defs stay as saved.

@@ -27,6 +27,7 @@ mod optimizer;
 mod quick;
 mod save_web;
 mod settings;
+mod studio_export;
 
 use assets::image_assets;
 pub use assets::{AssetDefault, AssetSpec, assets_dir, generate_assets, parse_asset_name, parse_defaults};
@@ -36,6 +37,7 @@ pub use quick::{quick_export_target, quick_export_target_is_own_file};
 use save_web::save_for_web;
 pub use save_web::save_for_web_with_writer;
 pub use settings::{PRESETS, WebFormat, WebMetadata, WebSettings, preset_settings, rgb_hex};
+pub use studio_export::{MAX_SLICE_PIXELS, Piece, export_dir, export_studio, file_name, piece, render_slice, template_vars, today};
 
 fn bad(cmd: &str, msg: impl Into<String>) -> EngineError {
     EngineError::BadParams { cmd: cmd.into(), msg: msg.into() }

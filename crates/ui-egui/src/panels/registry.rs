@@ -164,6 +164,11 @@ pub(crate) static PANELS: &[PanelEntry] = &[
         ..panel("layerComps", || tl!("Layer Comps").to_string(), "copy", LEAST, super::comps_ui::panel)
     },
     PanelEntry {
+        rows: super::slice_studio_ui::panel_rows,
+        run: super::slice_studio_ui::run_fired,
+        ..floating("sliceStudio", || tl!("Slice Studio").to_string(), "grid", [320.0, 520.0], |app, ui| scrolled(app, ui, super::slice_studio_ui::panel))
+    },
+    PanelEntry {
         heights: Some(LAYERS_HEIGHTS),
         rows: super::layers_panel_ui::panel_rows,
         states: super::layers_panel_ui::command_states,

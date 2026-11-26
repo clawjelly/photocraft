@@ -903,6 +903,8 @@ mod layers_footer_tests;
 mod layers_rows_tests;
 #[cfg(test)]
 mod layers_thumbnail_tests;
+#[cfg(test)]
+mod slice_studio_tests;
 
 #[cfg(test)]
 mod color_panel_tests;

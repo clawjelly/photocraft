@@ -504,6 +504,53 @@ fn empty_document_roundtrips() {
     assert_eq!(load_from_bytes(&save_to_bytes(&doc, &SaveOptions::default()).unwrap()).unwrap(), doc);
 }
 
+/// Slice Studio's slices are saved with the document (also when it has no web slices), and a slice
+/// that follows a layer follows it through the layer-id remapping on load; one whose layer is gone
+/// keeps its bounds, fixed.
+#[test]
+fn slice_studio_slices_roundtrip_with_their_layers() {
+    use photocraft_doc::{Rect, StudioFormat, StudioSlice, StudioSource};
+    let mut doc = Document::new("studio", photocraft_doc::Size::new(64, 64), ColorMode::Rgb, SampleType::U8);
+    let logo = Layer::raster("Logo", doc.pixel_format());
+    let logo_id = logo.id;
+    doc.layers.push(logo);
+    let following = StudioSlice {
+        id: 1,
+        name: "Logo".into(),
+        source: StudioSource::Layer,
+        layer: Some(logo_id),
+        rect: Rect::new(4, 4, 20, 20),
+        padding: [1, 2, 3, 4],
+        format: StudioFormat::Webp,
+        quality: 75,
+        scale: 2.0,
+        template: "{filename}_{slice:lower}@{scale}x".into(),
+        isolate: true,
+        ..Default::default()
+    };
+    let orphan = StudioSlice {
+        id: 2,
+        name: "Gone".into(),
+        source: StudioSource::Layer,
+        layer: Some(LayerId(u64::MAX - 7)),
+        isolate: true,
+        rect: Rect::new(0, 0, 8, 8),
+        ..Default::default()
+    };
+    doc.slices.studio.list = vec![following.clone(), orphan];
+    doc.slices.studio.folder = "web".into();
+    doc.slices.studio.export_on_save = true;
+    assert!(doc.slices.list.is_empty(), "only Slice Studio has slices");
+
+    let loaded = load_from_bytes(&save_to_bytes(&doc, &SaveOptions::default()).unwrap()).unwrap();
+    let studio = &loaded.slices.studio;
+    assert_eq!((studio.folder.as_str(), studio.export_on_save, studio.list.len()), ("web", true, 2));
+    let new_logo = loaded.layers.iter().find(|l| l.name == "Logo").unwrap().id;
+    assert_eq!(studio.list[0], StudioSlice { layer: Some(new_logo), ..following });
+    let fixed = &studio.list[1];
+    assert_eq!((fixed.source, fixed.layer, fixed.rect, fixed.isolate), (StudioSource::Manual, None, Rect::new(0, 0, 8, 8), false));
+}
+
 #[test]
 fn exhausted_document_ids_and_maximal_text_runs_roundtrip() {
     let mut doc = Document::new("exhausted", photocraft_doc::Size::new(2, 1), ColorMode::Rgb, SampleType::U8);

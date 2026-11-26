@@ -18,6 +18,7 @@ pub mod frame;
 pub mod import_conversion;
 pub mod mode;
 pub mod pattern;
+pub mod slice_studio;
 pub mod slices;
 pub mod text;
 pub mod text_styles;
@@ -44,6 +45,7 @@ pub use photocraft_color::{BlendMode, Color, ColorMode, PixelFormat, SampleType}
 pub use photocraft_geom::{Affine, Rect, Size};
 pub use photocraft_raster::Surface;
 use serde::{Deserialize, Serialize};
+pub use slice_studio::{SliceStudio, StudioFormat, StudioSlice, StudioSource};
 pub use slices::{Slice, SliceKind, SliceOrigin, Slices};
 pub use text_styles::TextStyles;
 pub use variables::{DataSet, DataValue, PixelAlign, PixelMethod, VarKind, VariableDef, Variables};

@@ -58,6 +58,7 @@ pub mod preset_panels;
 mod properties;
 pub(crate) mod region_versions;
 pub(crate) mod registry;
+pub mod slice_studio_ui;
 pub mod smart_ui;
 mod status_bar;
 pub mod swatches_ui;

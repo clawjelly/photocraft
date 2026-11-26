@@ -314,6 +314,9 @@ pub struct UiState {
     /// Layer Comps panel: the selected comp (by comp id).
     #[serde(default)]
     pub layer_comp_selected: Option<u32>,
+    /// Slice Studio panel: the selected export slice (by slice id).
+    #[serde(skip)]
+    pub slice_studio_selected: Option<u32>,
     /// Preset panels (Gradients, Patterns, Styles, Shapes, Tool Presets, Clone Source).
     #[serde(default)]
     pub presets_ui: crate::preset_panels::PresetUi,
@@ -490,6 +493,7 @@ impl Default for UiState {
             view: Default::default(),
             actions: Default::default(),
             layer_comp_selected: None,
+            slice_studio_selected: None,
             presets_ui: Default::default(),
             type_panels: Default::default(),
             font_filters: Default::default(),

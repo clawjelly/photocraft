@@ -50,7 +50,7 @@ pub fn slices_from_psd(raw: Option<&[u8]>, doc: &Document) -> Slices {
             }
         })
         .collect();
-    Slices { group_name: res.group_name, list }
+    Slices { group_name: res.group_name, list, ..Default::default() }
 }
 
 /// Sets `doc.slices` from its preserved resource (called after layers and ids are imported).
@@ -60,7 +60,9 @@ pub fn import(doc: &mut Document) {
 
 /// Do the document's slices still match the preserved resource?
 pub fn unchanged(doc: &Document) -> bool {
-    slices_from_psd(raw(doc), doc) == doc.slices
+    // Slice Studio's slices are not in the PSD resource, so only the part it holds is compared.
+    let psd = slices_from_psd(raw(doc), doc);
+    psd.group_name == doc.slices.group_name && psd.list == doc.slices.list
 }
 
 /// The resource to write: `None` keeps the preserved one, `Some(None)` drops it, `Some(Some)` is

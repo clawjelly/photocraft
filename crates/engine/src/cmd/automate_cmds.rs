@@ -311,6 +311,7 @@ pub fn fire_event(s: &mut Session, event: &str) -> usize {
 /// their layers and fires the engine-side script events.
 pub(crate) fn after_command(s: &mut Session, id: &str) {
     crate::slice_cmds::refresh(s);
+    crate::studio_cmds::refresh(s);
     let event = match id {
         "file.new" => "newDocument",
         "file.close" | "file.closeAll" | "file.closeOthers" => "closeDocument",

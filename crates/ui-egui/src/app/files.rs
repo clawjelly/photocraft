@@ -660,6 +660,10 @@ impl PhotocraftApp {
         // The successful outputs and their folder, kept for the partial-failure status line.
         let mut asset_ok = 0usize;
         let mut asset_dir = String::new();
+        // The same for Slice Studio's export after the save.
+        let mut studio_files = 0usize;
+        let mut studio_dir = String::new();
+        let mut studio_errors: Vec<String> = Vec::new();
         // Automation: only a layered save becomes the document's file; a flat one is a
         // copy, as in the headless server (#2579).
         let (hooks, arm) = match kind {
@@ -707,6 +711,30 @@ impl PhotocraftApp {
                     let e = asset_errors.len().to_string();
                     app.ui.status = crate::i18n::fmt(tl!(template), &[("path", path), ("n", &n), ("dir", dir), ("e", &e)]);
                 }
+                // Slice Studio: Export Slices When the Document Is Saved.
+                if hooks
+                    && let Some(index) = app.session.documents().iter().position(|d| d.doc.id == doc)
+                    && let Some(r) = photocraft_engine::studio_cmds::on_saved(&app.session, index)
+                {
+                    studio_files = r["files"].as_array().map_or(0, Vec::len);
+                    studio_dir = r["dir"].as_str().unwrap_or("").to_string();
+                    studio_errors = r["errors"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .map(|e| {
+                            format!(
+                                "{}: {}",
+                                e["name"].as_str().filter(|n| !n.is_empty()).unwrap_or("a slice"),
+                                e["error"].as_str().unwrap_or("the export failed")
+                            )
+                        })
+                        .collect();
+                    if studio_errors.is_empty() {
+                        let n = studio_files.to_string();
+                        app.ui.status = crate::i18n::fmt(tl!("Saved {path}; slices: {n} in {dir}"), &[("path", path), ("n", &n), ("dir", &studio_dir)]);
+                    }
+                }
                 Ok(())
             });
             // The file the document now lives in goes to the top of Open Recent and the Home
@@ -736,6 +764,15 @@ impl PhotocraftApp {
             self.ui.status = format!("{title} ({written}): {}", asset_errors[0]);
             self.ui.status_error = true;
             notices::post(self, title, asset_errors, craft::theme::variant::Tone::Bad, None);
+        }
+        // Slice Studio: say which slices did not land, and where the others went.
+        if !studio_errors.is_empty() {
+            let full = crate::i18n::fmt(tl!("Saved {name}"), &[("name", path)]);
+            let title = crate::i18n::fmt(tl!("{what}: {n} slices could not be exported"), &[("what", &full), ("n", &studio_errors.len().to_string())]);
+            let written = crate::i18n::fmt(tl!("{ok} written to {dir}"), &[("ok", &studio_files.to_string()), ("dir", &studio_dir)]);
+            self.ui.status = format!("{title} ({written}): {}", studio_errors[0]);
+            self.ui.status_error = true;
+            notices::post(self, title, studio_errors, craft::theme::variant::Tone::Bad, None);
         }
         self.sync_views();
     }

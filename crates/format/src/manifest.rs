@@ -88,8 +88,8 @@ pub struct DocM {
     /// Character and paragraph styles.
     #[serde(default)]
     pub text_styles: photocraft_doc::TextStyles,
-    /// Web slices (user and layer-based; layer ids are remapped on load).
-    #[serde(default, skip_serializing_if = "photocraft_doc::Slices::is_empty")]
+    /// Web slices (user and layer-based) and Slice Studio's export slices; layer ids are remapped on load.
+    #[serde(default, skip_serializing_if = "photocraft_doc::Slices::is_unused")]
     pub slices: photocraft_doc::Slices,
 }
 

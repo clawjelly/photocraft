@@ -133,11 +133,18 @@ pub struct Slices {
     pub group_name: String,
     /// User and layer-based slices, in creation order (later slices are on top).
     pub list: Vec<Slice>,
+    /// Slice Studio's export slices. They are not part of the PSD slice resource.
+    pub studio: crate::slice_studio::SliceStudio,
 }
 
 impl Slices {
+    /// No user or layer-based slices (Slice Studio's slices are not counted: they are not web slices).
     pub fn is_empty(&self) -> bool {
         self.list.is_empty()
+    }
+    /// Nothing to store: no web slices and nothing set up in Slice Studio.
+    pub fn is_unused(&self) -> bool {
+        self.list.is_empty() && self.studio == crate::slice_studio::SliceStudio::default()
     }
     /// A fresh slice id (Photoshop counts from 1; auto slices use ids too, so leave room).
     /// Returns `None` when the stored ids have exhausted the `u32` id space.
