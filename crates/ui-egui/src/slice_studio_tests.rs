@@ -84,3 +84,18 @@ fn export_all_writes_the_enabled_slices_beside_the_document() {
     h.run_steps(4);
     assert!(dir.path().join("poster-slices").join("poster_Top.png").is_file());
 }
+
+/// Window › Slice Studio is live (not greyed out) with and without a document, and opens the panel.
+#[test]
+fn the_window_menu_item_is_enabled_and_opens_the_panel() {
+    for session in [Session::new(), two_layers()] {
+        let mut h = harness(session);
+        let ctx = h.ctx.clone();
+        assert!(crate::menus::is_enabled(h.state(), "window.panel.sliceStudio"), "Window > Slice Studio is greyed out");
+        // Shown and hidden again through the menu command.
+        let hidden = crate::menus::invoke(h.state_mut(), &ctx, "window.panel.sliceStudio", json!({"show": false})).unwrap();
+        assert_eq!(hidden["shown"], false);
+        let shown = crate::menus::invoke(h.state_mut(), &ctx, "window.panel.sliceStudio", json!({"show": true})).unwrap();
+        assert_eq!(shown["shown"], true);
+    }
+}
